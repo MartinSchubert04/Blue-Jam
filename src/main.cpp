@@ -63,13 +63,12 @@ void loop() {
 	ptr_hop = (ptr_hop + 1) % N_CH;
 	byte ch = hopping_channel[ptr_hop];
 
-	radio.stopConstCarrier();
 	radio.setChannel(ch);
-	radio.startConstCarrier(RF24_PA_HIGH, ch);
 
 	chequearNrf24();
-	delayMicroseconds(150);
 }
+
+// WORKING VERSION
 
 /*
 
