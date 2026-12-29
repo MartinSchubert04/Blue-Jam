@@ -1,80 +1,55 @@
 # Blue-Jam
 
-Perturbador de banda 2.4 GHz basado en ESP32 y modulos nRF24L01+. Cada radio
-emite una portadora constante (`startConstCarrier`) y va saltando por los
-canales que solapan los advertising y data channels de BLE.
-
-Proyecto de uso educativo / laboratorio de RF.
-
-> Aviso: el jamming de radio esta regulado en casi todas las jurisdicciones.
-> Usar unicamente en un entorno controlado (jaula de Faraday) y sobre equipos
-> propios. Quien lo use es responsable de cumplir la normativa local.
+Jammer de 2.4 GHz con ESP32 y nRF24L01+. Cada radio tira portadora constante y
+va saltando por los canales que usa BLE (advertising + data).
 
 ## Modos
 
-El codigo soporta una o dos antenas segun la variable `USE_DUAL_RADIO` en
-`src/main.cpp`:
+Variable `USE_DUAL_RADIO` en `src/main.cpp`:
 
-- `USE_DUAL_RADIO 1` : dos modulos (HSPI + VSPI). Mas potencia.
-- `USE_DUAL_RADIO 0` : un solo modulo (HSPI).
+- `1` — dos modulos (HSPI + VSPI), mas potencia
+- `0` — un modulo (HSPI)
 
-Con dos radios se puede ademas definir `SPLIT_CHANNELS` para que cada uno
-cubra un canal distinto por salto, en vez de los dos sobre el mismo canal.
+Con dos radios, definiendo `SPLIT_CHANNELS` cada uno va a un canal distinto por
+salto en vez de los dos al mismo. Otros ajustes (`CARRIER_CHANNEL`,
+`CHANNEL_DWELL_US`, `HOP_CHANNELS[]`) estan arriba del archivo.
 
-## Hardware
+## Pinout
 
-- ESP32 (board `esp32dev`).
-- 1 o 2 modulos nRF24L01+ (recomendado con PA/LNA y alimentacion estable;
-  conviene un capacitor de 10 uF entre VCC y GND de cada modulo).
+Los nRF24L01 y nRF24L01+PA/LNA tienen el mismo pinout. VCC a 3V3, GND a GND.
 
-### Conexiones
+### HSPI (radio 1)
 
-Senales comunes a cada nRF24: VCC a 3V3, GND a GND.
+| ESP32  | nRF24L01 |
+|--------|----------|
+| GPIO16 | CE       |
+| GPIO15 | CSN      |
+| GPIO14 | SCK      |
+| GPIO13 | MOSI     |
+| GPIO12 | MISO     |
 
-Radio 1 (bus HSPI):
+### VSPI (radio 2, solo con `USE_DUAL_RADIO 1`)
 
-| nRF24 | ESP32 |
-|-------|-------|
-| CE    | 16    |
-| CSN   | 15    |
-| SCK   | 14    |
-| MOSI  | 13    |
-| MISO  | 12    |
+| ESP32  | nRF24L01 |
+|--------|----------|
+| GPIO4  | CE       |
+| GPIO5  | CSN      |
+| GPIO18 | SCK      |
+| GPIO23 | MOSI     |
+| GPIO19 | MISO     |
 
-Radio 2 (bus VSPI, solo si `USE_DUAL_RADIO 1`):
+El LED on-board (GPIO2) queda encendido si todos los radios responden.
 
-| nRF24 | ESP32 |
-|-------|-------|
-| CE    | 4     |
-| CSN   | 5     |
-| SCK   | 18    |
-| MOSI  | 23    |
-| MISO  | 19    |
+## Build
 
-El LED on-board (GPIO 2) queda encendido mientras todos los radios en uso
-responden por SPI.
-
-## Configuracion (src/main.cpp)
-
-| Constante           | Default | Descripcion                                   |
-|---------------------|---------|-----------------------------------------------|
-| `USE_DUAL_RADIO`    | `1`     | Uno o dos radios.                             |
-| `SPLIT_CHANNELS`    | off     | Dos radios en canales distintos por salto.    |
-| `CARRIER_CHANNEL`   | `45`    | Canal inicial de la portadora.                |
-| `STATUS_PERIOD_MS`  | `500`   | Periodo del chequeo de presencia del chip.    |
-| `CHANNEL_DWELL_US`  | `0`     | Tiempo de permanencia por canal (0 = maximo). |
-| `HOP_CHANNELS[]`    | -       | Lista de canales nRF24 (f = 2400 + n MHz).    |
-
-## Compilar y flashear
-
-Con [PlatformIO](https://platformio.org/):
+Con PlatformIO:
 
 ```
-pio run              # compilar
 pio run -t upload    # compilar y flashear
-pio device monitor   # ver el log serial (115200 baud)
+pio device monitor   # log serial a 115200
 ```
 
-Dependencias (resueltas por PlatformIO desde `platformio.ini`):
+## Imagenes
 
-- `nrf24/RF24`
+![NodeMCU ESP-32S](https://github.com/user-attachments/assets/b790a39f-dae6-4087-a740-148f6b272aa4)
+![nrf24L01](https://github.com/user-attachments/assets/706db436-8ce3-431d-8b0e-51e8936e28ff)
